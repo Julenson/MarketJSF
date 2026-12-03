@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<h:head>
+    <title>Registro de Usuario</title>
+</h:head>
+<h:body>
+    <h2>Crear cuenta</h2>
+
+    <h:form id="formRegistro">
+        <h:messages globalOnly="true" style="color:red;" />
+
+        <div>
+            <h:outputLabel for="nombre" value="Nombre:" />
+            <h:inputText id="nombre" value="#{registroBean.usuario.nombre}" required="true"
+                         requiredMessage="El nombre es obligatorio." />
+            <h:message for="nombre" style="color:red;" />
+        </div>
+
+        <div>
+            <h:outputLabel for="correo" value="Correo electrónico:" />
+            <h:inputText id="correo" value="#{registroBean.usuario.correo}" required="true"
+                         requiredMessage="El correo es obligatorio." />
+            <h:message for="correo" style="color:red;" />
+        </div>
+
+        <div>
+            <h:outputLabel for="password" value="Contraseña:" />
+            <h:inputSecret id="password" value="#{registroBean.usuario.password}" required="true"
+                           requiredMessage="La contraseña es obligatoria." />
+            <h:message for="password" style="color:red;" />
+        </div>
+
+        <div>
+            <h:outputLabel for="confirmarPassword" value="Confirmar contraseña:" />
+            <h:inputSecret id="confirmarPassword" value="#{registroBean.confirmarPassword}" required="true"
+                           requiredMessage="Debes confirmar la contraseña." />
+            <h:message for="confirmarPassword" style="color:red;" />
+        </div>
+
+        <br/>
+        <h:commandButton value="Registrarse" action="#{registroBean.registrar}" />
+    </h:form>
+</h:body>
+</html>
