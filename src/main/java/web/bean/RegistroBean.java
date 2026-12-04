@@ -12,7 +12,7 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-@Named("querysales")
+@Named("registro")
 @ViewScoped
 public class RegistroBean implements Serializable {
 	private static final long serialVersionUID = 1L;

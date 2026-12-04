@@ -4,12 +4,35 @@
  xmlns:f="jakarta.faces.core"
  xmlns:p="primefaces"
  xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/WEB-INF/facelets/templates/Plantilla.xhtml">
 <ui:define name="titulo">
  Haz Login
 </ui:define>
-<ui:define name="cuerpo">
- <ui:include src="LoginComponente.xhtml"/>
-</ui:define>
-</ui:composition>
+<head>
+	<title>Login</title>
+</head>
+<body>
+	<h:form>
+	<table>
+	<tr>
+		<td>Nombre</td>
+		<td><h:inputText id = "Nombre" value = "#{login.nombre}"></h:inputText></td>
+	
+	</tr>
+	<tr>
+	
+		<td>Contraseña:</td>
+	<td><h:inputSecret id="pass" redisplay="true" value="#{login.password}">
+	<f:validateLongRange minimum="1" maximum="500"/>
+	<f:ajax execute="pass" render="mensajes"/></h:inputSecret></td>
+</tr>
+<tr>
+<td><h:commandButton value="Aceptar" action="#{login.comprobar}"/></td>
+</tr>
+
+	
+	</table>
+	
+	
+</h:form>
+</body>
 </html>

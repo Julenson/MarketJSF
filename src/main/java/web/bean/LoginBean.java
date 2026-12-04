@@ -44,20 +44,9 @@ public class LoginBean implements Serializable {
             return null;
         }
 
-        if (nombre.length() != password.length()) {
-            context.addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                    "Error: La longitud del nombre y de la contraseña son diferentes.", null));
-            return null;
-        }
+       
 
-        if ("pirata".equalsIgnoreCase(nombre.trim())) {
-            this.logueado = false;
-            return "error";
-        }
-
-        this.logueado = true;
-        return "ok";
+        return "index";
     }
 
     public String cerrarSesion() {
@@ -70,12 +59,7 @@ public class LoginBean implements Serializable {
         return "login?faces-redirect=true";
     }
 
-    public void onDateSelect(SelectEvent<Date> event) {
-        if (event != null && event.getObject() != null) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage("Fecha escogida: " + event.getObject()));
-        }
-    }
+   
 
     public static TipoUsuario getObject(String tipo) {
         if (tipo == null) {
