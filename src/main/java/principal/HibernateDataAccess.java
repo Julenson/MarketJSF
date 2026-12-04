@@ -1,10 +1,15 @@
 package principal;
 
+import java.io.File;
+import java.util.Date;
+
 import jakarta.persistence.EntityManager;
 import modelo.JPAUtil;
+import modelo.dominio.Sale;
+import modelo.dominio.Seller;
 import modelo.dominio.Usuario;
 
-public class DataAccessUsuarios {
+public class HibernateDataAccess {
 	 public Usuario createAndStoreUsuario(String nombre, String password,
 			 String tipo) {
 			 EntityManager em = JPAUtil.getEntityManager();
@@ -59,6 +64,29 @@ public class DataAccessUsuarios {
 		 
 		 }
 		 
+	 }
+	 
+	 public Sale createSale(String title, String description, int status, float price, Date pubDate, File file, Seller seller) {
+		 EntityManager em = JPAUtil.getEntityManager();
+		 Sale s = new Sale();
+		 
+		 try {
+			 em.getTransaction().begin();
+			 s.setTitle(title);
+			 s.setDescription(description);
+			 s.setStatus(status);
+			 s.setPrice(price);
+			 s.setPublicationDate(pubDate);
+			 //poner el de file
+			 s.setSeller(seller);
+		 }
+		 //sin acabar
+		 catch(Exception e) {
+			 
+		 }
+		 finally {
+			 em.close();
+		 }
 	 }
 	 
 	
