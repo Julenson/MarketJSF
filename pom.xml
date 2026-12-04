@@ -70,7 +70,7 @@ dependencias a la vez.
 			<groupId>jakarta.enterprise</groupId>
 			<artifactId>jakarta.enterprise.cdi-api</artifactId>
 			<version>${cdi.version}</version>
-			<scope>provided</scope>
+			
 		</dependency>
 		
 		<!--
@@ -78,10 +78,17 @@ dependencias a la vez.
 		Faces 4.0 CDI es obligatorio.
 		-->
 		<dependency>
-			<groupId>org.jboss.weld.servlet</groupId>
-			<artifactId>weld-servlet-shaded</artifactId>
-			<version>${weld.version}</version>
-		</dependency>
+ <groupId>org.jboss.weld.servlet</groupId>
+ <artifactId>weld-servlet-core</artifactId>
+ <version>${weld.version}</version>
+</dependency>
+ <!-- Hibernate 7 necesita JBoss Logging 3.6; lo fijamos para que
+ninguna otra dependencia imponga una versión más antigua -->
+<dependency>
+ <groupId>org.jboss.logging</groupId>
+ <artifactId>jboss-logging</artifactId>
+ <version>3.6.1.Final</version>
+</dependency> 
 		
 		<!-- Pruebas: ámbito 'test' = no se empaqueta en el WAR -->
 		<dependency>
@@ -128,6 +135,18 @@ dependencias a la vez.
 			<artifactId>jta</artifactId>
 			<version>1.1</version>
 		</dependency>
+		
+		<dependency>
+ 			<groupId>org.hibernate.orm</groupId>
+ 			<artifactId>hibernate-core</artifactId>
+ 			<version>7.4.16.Final</version>
+		</dependency>
+		<dependency>
+ 			<groupId>org.mariadb.jdbc</groupId>
+ 			<artifactId>mariadb-java-client</artifactId>
+ 		<version>3.5.0</version>
+		</dependency> 
+
 
 	</dependencies>
 
