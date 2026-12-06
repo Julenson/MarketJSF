@@ -3,6 +3,9 @@ package web.bean;
 import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -97,17 +100,22 @@ public class CreateSaleBean implements Serializable {
 	}
 
 	private java.io.File convertUploadedFileToFile(UploadedFile file) {
-		if (file == null || file.getFileName() == null || file.getFileName().isEmpty()) {
+		if (file == null || file.getFileName() == null || file.getFileName().isBlank()) {
 			return null;
 		}
 		try {
-			java.io.File tempFile = java.io.File.createTempFile("upload_", "_" + file.getFileName());
+			// Guardamos la imagen en una carpeta persistente del proyecto.
+			String originalName = Paths.get(file.getFileName()).getFileName().toString();
+			String storedName = UUID.randomUUID() + "_" + originalName;
+			Path uploadDirectory = Paths.get("uploads");
+			Files.createDirectories(uploadDirectory);
+			Path destination = uploadDirectory.resolve(storedName);
 			try (java.io.InputStream input = file.getInputStream()) {
-				Files.copy(input, tempFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+				Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
 			}
-			return tempFile;
+			return destination.toFile();
 		} catch (Exception e) {
-			return null;
+			throw new IllegalStateException("No se pudo guardar la imagen del producto.", e);
 		}
 	}
 
