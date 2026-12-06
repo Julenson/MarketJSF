@@ -21,7 +21,7 @@ import modelo.JPAUtil;
 import modelo.dominio.Sale;
 import modelo.dominio.Seller;
 import modelo.dominio.Usuario;
-
+ 
 public class HibernateDataAccess {
 	private static final int baseSize = 160;
 
