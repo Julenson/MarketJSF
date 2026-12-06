@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces">
+<h:head>
+	<title>Mis productos</title>
+</h:head>
+<h:body>
+	<h:panelGroup rendered="#{not sessionBean.loggedIn}">
+		<p>Debes iniciar sesión para ver tus productos.</p>
+		<h:link outcome="/login.xhtml" value="Ir a iniciar sesión" />
+	</h:panelGroup>
+
+	<h:form id="myProductsForm" rendered="#{sessionBean.loggedIn}">
+		<h2>Mis productos (#{sessionBean.currentSeller.name})</h2>
+
+		<p:dataTable id="salesTable"
+		             var="sale"
+		             value="#{myProductsBean.mySales}"
+		             emptyMessage="Todavía no tienes productos publicados.">
+			<p:column headerText="Título">
+				<h:outputText value="#{sale.title}" />
+			</p:column>
+			<p:column headerText="Descripción">
+				<h:outputText value="#{sale.description}" />
+			</p:column>
+			<p:column headerText="Precio">
+				<h:outputText value="#{sale.price}" />
+			</p:column>
+			<p:column headerText="Estado">
+				<h:outputText value="#{sale.status}" />
+			</p:column>
+		</p:dataTable>
+	</h:form>
+</h:body>
+</html>
