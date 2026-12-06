@@ -49,11 +49,12 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- CDI API y Weld -->
+		<!-- API CDI (provista en compilación) e implementación Weld -->
 		<dependency>
 			<groupId>jakarta.enterprise</groupId>
 			<artifactId>jakarta.enterprise.cdi-api</artifactId>
 			<version>${cdi.version}</version>
+			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.jboss.weld.servlet</groupId>
@@ -61,7 +62,7 @@
 			<version>${weld.version}</version>
 		</dependency>
 
-		<!-- JBoss Logging para Hibernate 7 -->
+		<!-- JBoss Logging para Hibernate -->
 		<dependency>
 			<groupId>org.jboss.logging</groupId>
 			<artifactId>jboss-logging</artifactId>
@@ -81,7 +82,7 @@
 			<version>4.7.17</version>
 		</dependency>
 
-		<!-- Hibernate 7 + Driver MariaDB -->
+		<!-- Hibernate + Driver MariaDB -->
 		<dependency>
 			<groupId>org.hibernate.orm</groupId>
 			<artifactId>hibernate-core</artifactId>
