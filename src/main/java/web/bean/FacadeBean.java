@@ -2,19 +2,21 @@ package web.bean;
 
 import businessLogic.BLFacade;
 import businessLogic.BLFacadeImplementation;
-import dataAccess.DataAccess;
+import principal.HibernateDataAccess;
 
 public class FacadeBean {
-	private static BLFacade facadeInterface;
-	private static FacadeBean singleton = new FacadeBean();
-	
+
+	private static final BLFacade facadeInterface = createFacade();
+
 	private FacadeBean() {
-			DataAccess da = new DataAccess();
-			facadeInterface = new BLFacadeImplementation(da);
 	}
-	
+
+	private static BLFacade createFacade() {
+		HibernateDataAccess da = new HibernateDataAccess();
+		return new BLFacadeImplementation(da);
+	}
+
 	public static BLFacade getBussinesLogic() {
 		return facadeInterface;
 	}
-	
 }
