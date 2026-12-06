@@ -1,4 +1,4 @@
-package web.bean;
+package beans;
 
 import java.io.Serializable;
 import java.util.Collections;
