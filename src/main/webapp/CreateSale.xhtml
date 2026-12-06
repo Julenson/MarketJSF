@@ -14,10 +14,10 @@
 
     <div class="form-container">
 
-        <!-- Formulario para crear productos -->
         <h:form id="formCreateSale"
                 enctype="multipart/form-data">
 
+            <!-- Mensajes de información y errores -->
             <p:messages id="messages"
                         showDetail="true"
                         closable="true"/>
@@ -62,7 +62,7 @@
                                    required="true"
                                    requiredMessage="El precio es obligatorio."/>
 
-                    <!-- Fecha -->
+                    <!-- Fecha de publicación -->
                     <p:outputLabel for="pubDate"
                                    value="Fecha de publicación:"/>
 
@@ -79,13 +79,14 @@
 
                     </p:datePicker>
 
-                    <!-- Estado -->
+                    <!-- Estado del producto -->
                     <p:outputLabel for="status"
                                    value="Estado:"/>
 
                     <p:selectOneMenu id="status"
                                      value="#{createSale.statusSelected}"
-                                     required="true">
+                                     required="true"
+                                     requiredMessage="Selecciona un estado.">
 
                         <f:selectItems
                             value="#{createSale.statusList}"/>
@@ -96,17 +97,7 @@
 
                     </p:selectOneMenu>
 
-                    <!-- Vendedor -->
-                    <p:outputLabel for="sellerMail"
-                                   value="Correo del vendedor:"/>
-
-                    <p:inputText id="sellerMail"
-                                 value="#{createSale.sellerMail}"
-                                 required="true"
-                                 requiredMessage="El correo del vendedor es obligatorio."
-                                 placeholder="vendedor@ejemplo.com"/>
-
-                    <!-- Imagen -->
+                    <!-- Imagen del producto -->
                     <p:outputLabel for="fileUpload"
                                    value="Imagen del producto:"/>
 
@@ -121,13 +112,23 @@
 
                 <p:separator/>
 
+                <!-- Información del vendedor -->
+                <p:outputPanel>
+                    <h:outputText
+                        value="El producto se publicará asociado a tu cuenta."/>
+                </p:outputPanel>
+
+                <p:separator/>
+
+                <!-- Botón para publicar -->
                 <div style="text-align:right">
 
-                    <p:commandButton value="Publicar producto"
-                                     action="#{createSale.crearProducto}"
-                                     icon="pi pi-check"
-                                     ajax="false"
-                                     styleClass="ui-button-primary"/>
+                    <p:commandButton
+                        value="Publicar producto"
+                        action="#{createSale.crearProducto}"
+                        icon="pi pi-check"
+                        ajax="false"
+                        styleClass="ui-button-primary"/>
 
                 </div>
 
