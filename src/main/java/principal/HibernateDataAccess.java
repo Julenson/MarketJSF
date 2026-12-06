@@ -178,7 +178,7 @@ public class HibernateDataAccess {
 	 
 	 public BufferedImage getFile(String fileName) {
 		
-		 File file = new File(basePath + fileName);
+		 File file = new File(basePath + fileName); 
 		 BufferedImage targetImg= null;
 		 try {
 			 targetImg = rescale(ImageIO.read(file));
