@@ -1,23 +1,23 @@
+
 package web.bean;
 
+import java.io.File;
 import java.io.Serializable;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.UUID;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
-import org.primefaces.event.SelectEvent;
 import org.primefaces.model.file.UploadedFile;
 
 import businessLogic.BLFacade;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
@@ -25,161 +25,223 @@ import jakarta.inject.Named;
 @ViewScoped
 public class CreateSaleBean implements Serializable {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	private String title;
-	private String description;
-	private float price;
-	private Date publicationDate;
-	private String sellerMail;
+    private String title;
+    private String description;
+    private float price;
+    private Date publicationDate;
 
-	private String statusSelected;
-	private List<String> statusList = new ArrayList<>();
+    private String statusSelected;
+    private List<String> statusList = new ArrayList<>();
 
-	private UploadedFile uploadedFile;
+    private UploadedFile uploadedFile;
 
-	public CreateSaleBean() {
-		publicationDate = new Date();
-		statusList.add("Disponible");
-		statusList.add("Reservado");
-		statusList.add("Vendido");
-		statusSelected = statusList.get(0);
-	}
+    public CreateSaleBean() {
+        publicationDate = new Date();
 
-	private Date trimDate(Date date) {
-		if (date == null) {
-			return new Date();
-		}
-		Calendar cal = Calendar.getInstance();
-		cal.setTime(date);
-		cal.set(Calendar.HOUR_OF_DAY, 0);
-		cal.set(Calendar.MINUTE, 0);
-		cal.set(Calendar.SECOND, 0);
-		cal.set(Calendar.MILLISECOND, 0);
-		return cal.getTime();
-	}
+        statusList.add("Disponible");
+        statusList.add("Reservado");
+        statusList.add("Vendido");
 
-	public String crearProducto() {
-		if (title == null || title.trim().isEmpty() || description == null || description.trim().isEmpty()) {
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error: El título y la descripción son obligatorios.", null));
-			return null;
-		}
+        statusSelected = statusList.get(0);
+    }
 
-		if (price <= 0) {
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error: El precio debe ser mayor que 0.", null));
-			return null;
-		}
+    private Date trimDate(Date date) {
 
-		try {
-			BLFacade facade = FacadeBean.getBussinesLogic();
-			int numStatus = Math.max(0, statusList.indexOf(statusSelected));
-			java.io.File targetFile = convertUploadedFileToFile(uploadedFile);
+        if (date == null) {
+            return null;
+        }
 
-			facade.createSale(title.trim(), description.trim(), numStatus, price, trimDate(publicationDate), sellerMail, targetFile);
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
 
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito: Producto creado correctamente.", null));
-			return "index";
-		} catch (Exception e) {
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error al crear: " + e.getMessage(), null));
-			return null;
-		}
-	}
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
 
-	public void onDateSelect(SelectEvent<Date> event) {
-		FacesContext.getCurrentInstance().addMessage(null,
-				new FacesMessage("Fecha escogida: " + event.getObject()));
-	}
+        return cal.getTime();
+    }
 
-	public void listener(AjaxBehaviorEvent event) {
-		FacesContext.getCurrentInstance().addMessage(null,
-				new FacesMessage("Estado del producto cambiado a: " + statusSelected));
-	}
+    public String crearProducto() {
 
-	private java.io.File convertUploadedFileToFile(UploadedFile file) {
-		if (file == null || file.getFileName() == null || file.getFileName().isBlank()) {
-			return null;
-		}
-		try {
-			// Guardamos la imagen en una carpeta persistente del proyecto.
-			String originalName = Paths.get(file.getFileName()).getFileName().toString();
-			String storedName = UUID.randomUUID() + "_" + originalName;
-			Path uploadDirectory = Paths.get("uploads");
-			Files.createDirectories(uploadDirectory);
-			Path destination = uploadDirectory.resolve(storedName);
-			try (java.io.InputStream input = file.getInputStream()) {
-				Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
-			}
-			return destination.toFile();
-		} catch (Exception e) {
-			throw new IllegalStateException("No se pudo guardar la imagen del producto.", e);
-		}
-	}
+        FacesContext context = FacesContext.getCurrentInstance();
 
-	public String getTitle() {
-		return title;
-	}
+        try {
 
-	public void setTitle(String title) {
-		this.title = title;
-	}
+            // Obtener el correo del usuario autenticado
+            Object correoSesion = context.getExternalContext()
+                    .getSessionMap().get("usuarioCorreo");
 
-	public String getDescription() {
-		return description;
-	}
+            if (correoSesion == null) {
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+                context.addMessage(null,
+                        new FacesMessage(
+                                FacesMessage.SEVERITY_ERROR,
+                                "Debes iniciar sesión para publicar productos.",
+                                null));
 
-	public float getPrice() {
-		return price;
-	}
+                return "Login?faces-redirect=true";
+            }
 
-	public void setPrice(float price) {
-		this.price = price;
-	}
+            String sellerEmail = correoSesion.toString();
 
-	public Date getPublicationDate() {
-		return publicationDate;
-	}
+            // Comprobar los campos
+            if (title == null || title.isBlank()
+                    || description == null || description.isBlank()) {
 
-	public void setPublicationDate(Date publicationDate) {
-		this.publicationDate = publicationDate;
-	}
+                throw new IllegalArgumentException(
+                        "El título y la descripción son obligatorios.");
+            }
 
-	public String getSellerMail() {
-		return sellerMail;
-	}
+            if (price <= 0) {
+                throw new IllegalArgumentException(
+                        "El precio debe ser mayor que cero.");
+            }
 
-	public void setSellerMail(String sellerMail) {
-		this.sellerMail = sellerMail;
-	}
+            if (publicationDate == null) {
+                throw new IllegalArgumentException(
+                        "La fecha de publicación es obligatoria.");
+            }
 
-	public String getStatusSelected() {
-		return statusSelected;
-	}
+            int numStatus = statusList.indexOf(statusSelected);
 
-	public void setStatusSelected(String statusSelected) {
-		this.statusSelected = statusSelected;
-	}
+            if (numStatus < 0) {
+                throw new IllegalArgumentException(
+                        "Selecciona un estado válido.");
+            }
 
-	public List<String> getStatusList() {
-		return statusList;
-	}
+            // Guardar imagen
+            File imageFile = convertUploadedFileToFile(uploadedFile);
 
-	public void setStatusList(List<String> statusList) {
-		this.statusList = statusList;
-	}
+            // Obtener la fachada
+            BLFacade facade = FacadeBean.getBussinesLogic();
 
-	public UploadedFile getUploadedFile() {
-		return uploadedFile;
-	}
+            // Crear producto mediante Hibernate
+            facade.createSale(
+                    title.trim(),
+                    description.trim(),
+                    numStatus,
+                    price,
+                    trimDate(publicationDate),
+                    sellerEmail,
+                    imageFile
+            );
 
-	public void setUploadedFile(UploadedFile uploadedFile) {
-		this.uploadedFile = uploadedFile;
-	}
+            context.addMessage(null,
+                    new FacesMessage(
+                            FacesMessage.SEVERITY_INFO,
+                            "Producto creado correctamente.",
+                            null));
+
+            return "index?faces-redirect=true";
+
+        } catch (Exception e) {
+
+            context.addMessage(null,
+                    new FacesMessage(
+                            FacesMessage.SEVERITY_ERROR,
+                            "Error al crear el producto: " + e.getMessage(),
+                            null));
+
+            return null;
+        }
+    }
+
+    private File convertUploadedFileToFile(UploadedFile file) {
+
+        if (file == null || file.getSize() == 0) {
+            return null;
+        }
+
+        try {
+
+            String originalName = Paths.get(file.getFileName())
+                    .getFileName().toString();
+
+            String storedName = UUID.randomUUID()
+                    + "_" + originalName;
+
+            Path uploadDirectory = Paths.get("uploads");
+
+            Files.createDirectories(uploadDirectory);
+
+            Path destination = uploadDirectory.resolve(storedName);
+
+            try (java.io.InputStream input = file.getInputStream()) {
+
+                Files.copy(
+                        input,
+                        destination,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+            }
+
+            return destination.toFile();
+
+        } catch (Exception e) {
+
+            throw new IllegalStateException(
+                    "No se pudo guardar la imagen del producto.", e);
+        }
+    }
+
+    // GETTERS Y SETTERS
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public float getPrice() {
+        return price;
+    }
+
+    public void setPrice(float price) {
+        this.price = price;
+    }
+
+    public Date getPublicationDate() {
+        return publicationDate;
+    }
+
+    public void setPublicationDate(Date publicationDate) {
+        this.publicationDate = publicationDate;
+    }
+
+    public String getStatusSelected() {
+        return statusSelected;
+    }
+
+    public void setStatusSelected(String statusSelected) {
+        this.statusSelected = statusSelected;
+    }
+
+    public List<String> getStatusList() {
+        return statusList;
+    }
+
+    public void setStatusList(List<String> statusList) {
+        this.statusList = statusList;
+    }
+
+    public UploadedFile getUploadedFile() {
+        return uploadedFile;
+    }
+
+    public void setUploadedFile(UploadedFile uploadedFile) {
+        this.uploadedFile = uploadedFile;
+    }
 }
