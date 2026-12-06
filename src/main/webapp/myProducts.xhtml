@@ -1,36 +1,59 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
-      xmlns:p="primefaces">
-<h:head>
-	<title>Mis productos</title>
-</h:head>
-<h:body>
-	<h:panelGroup rendered="#{not sessionBean.loggedIn}">
-		<p>Debes iniciar sesión para ver tus productos.</p>
-		<h:link outcome="/login.xhtml" value="Ir a iniciar sesión" />
-	</h:panelGroup>
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
 
-	<h:form id="myProductsForm" rendered="#{sessionBean.loggedIn}">
-		<h2>Mis productos (#{sessionBean.currentSeller.name})</h2>
+<f:view locale="#{index.locale}">
+    <f:loadBundle basename="Etiquetas" var="msg"/>
 
-		<p:dataTable id="salesTable"
-		             var="sale"
-		             value="#{myProductsBean.mySales}"
-		             emptyMessage="Todavía no tienes productos publicados.">
-			<p:column headerText="Título">
-				<h:outputText value="#{sale.title}" />
-			</p:column>
-			<p:column headerText="Descripción">
-				<h:outputText value="#{sale.description}" />
-			</p:column>
-			<p:column headerText="Precio">
-				<h:outputText value="#{sale.price}" />
-			</p:column>
-			<p:column headerText="Estado">
-				<h:outputText value="#{sale.status}" />
-			</p:column>
-		</p:dataTable>
-	</h:form>
-</h:body>
+    <h:head>
+        <meta charset="UTF-8"/>
+        <title>Mis productos</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+
+    <h:body>
+        <h:panelGroup rendered="#{not sessionBean.loggedIn}">
+            <p>Debes iniciar sesión para ver tus productos.</p>
+            <h:link outcome="Login" value="Ir a iniciar sesión"/>
+        </h:panelGroup>
+
+        <h:form id="myProductsForm" rendered="#{sessionBean.loggedIn}">
+            <h2>Mis productos (#{sessionBean.currentSeller.name})</h2>
+
+            <p:dataTable id="salesTable"
+                         var="s"
+                         value="#{myProductsBean.mySales}"
+                         emptyMessage="Todavía no has publicado ningún producto.">
+
+                <p:column headerText="#{msg['CreateSaleGUI.Title']}">
+                    <h:outputText value="#{s.title}"/>
+                </p:column>
+
+                <p:column headerText="#{msg['CreateSaleGUI.Price']}">
+                    <h:outputText value="#{s.price}">
+                        <f:convertNumber type="currency"
+                                         currencySymbol="€"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="#{msg['CreateSaleGUI.PublicationDate']}">
+                    <h:outputText value="#{s.publicationDate}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Estado">
+                    <h:outputText value="#{s.status}"/>
+                </p:column>
+
+            </p:dataTable>
+
+            <p:separator/>
+
+            <h:link outcome="index" value="#{msg['Close']}"/>
+        </h:form>
+    </h:body>
+</f:view>
 </html>
