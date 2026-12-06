@@ -5,23 +5,25 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
-import javax.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class Seller implements Serializable {
-	
-	/**
-	 * 
-	 */
+
 	private static final long serialVersionUID = 1L;
-	
-	@Id 
+
+	@Id
 	private String email;
-	private String name; 
-	
-	@OneToMany(fetch=FetchType.EAGER, cascade=CascadeType.PERSIST)
-	private List<Sale> sales=new ArrayList<Sale>();
+	private String name;
+
+	@OneToMany(mappedBy = "seller", fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
+	private List<Sale> sales = new ArrayList<>();
 
 	public Seller() {
 		super();
@@ -31,8 +33,7 @@ public class Seller implements Serializable {
 		this.email = email;
 		this.name = name;
 	}
-	
-	
+
 	public String getEmail() {
 		return email;
 	}
@@ -48,71 +49,52 @@ public class Seller implements Serializable {
 	public void setName(String name) {
 		this.name = name;
 	}
-	
 
-	
-	
-	public String toString(){
-		return email+";"+name+sales;
+	public List<Sale> getSales() {
+		return sales;
 	}
-	
-	/**
-	 * This method creates/adds a sale to a seller
-	 * 
-	 * @param title of the sale
-	 * @param description of the sale
-	 * @param status 
-	 * @param selling price
-	 * @param publicationDate
-	 * @return Sale
-	 */
-	
-	
 
-
-	public Sale addSale(String title, String description, int status, float price,  Date pubDate, File file)  {
-		
-		Sale sale=new Sale(title, description, status, price,  pubDate, file, this);
-        sales.add(sale);
-        return sale;
+	public void setSales(List<Sale> sales) {
+		this.sales = sales;
 	}
-	/**
-	 * This method checks if the ride already exists for that driver
-	 * 
-	 * @param from the origin location 
-	 * @param to the destination location 
-	 * @param date the date of the ride 
-	 * @return true if the ride exists and false in other case
-	 */
-	
-	
+
+	public Sale addSale(String title, String description, int status, float price, Date pubDate, File file) {
+		Sale sale = new Sale(title, description, status, price, pubDate, file, this);
+		sales.add(sale);
+		return sale;
+	}
+
 	public boolean doesSaleExists(String title) {
-		for (Sale s:sales)
-			if ( s.getTitle().compareTo(title)==0 )
-			 return true;
+		if (title == null) {
+			return false;
+		}
+		for (Sale s : sales) {
+			if (title.equals(s.getTitle())) {
+				return true;
+			}
+		}
 		return false;
 	}
-		
+
 	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		Seller other = (Seller) obj;
-		if (email != other.email)
-			return false;
-		return true;
+	public String toString() {
+		return email + ";" + name;
 	}
 
-	/*public boolean doesSaleExist(String title, String description, int status, float price, Date pubDate) {
-		// TODO Auto-generated method stub
-		return true;
-	}*/
+	@Override
+	public int hashCode() {
+		return Objects.hash(email);
+	}
 
-	public Sale removeSale (String title, String description) {return null;}
-	
-	
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof Seller)) {
+			return false;
+		}
+		Seller other = (Seller) obj;
+		return Objects.equals(email, other.email);
+	}
 }

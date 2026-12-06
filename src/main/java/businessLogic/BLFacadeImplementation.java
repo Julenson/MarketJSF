@@ -1,80 +1,62 @@
 package businessLogic;
+
+import java.awt.Image;
 import java.io.File;
+import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 
+import javax.imageio.ImageIO;
 
-
-import dataAccess.DataAccess;
-import domain.Sale;
-import exceptions.FileNotUploadedException;
-import exceptions.MustBeLaterThanTodayException;
-import exceptions.ParamNullException;
-import exceptions.SaleAlreadyExistException;
+import modelo.dominio.Sale;
+import modelo.dominio.Usuario;
 import principal.HibernateDataAccess;
 
-import java.awt.image.BufferedImage;
-import java.awt.Image;
-import javax.imageio.ImageIO;
-import java.io.IOException;
-
-
-/**
- * It implements the business logic as a web service.
- */
-public class BLFacadeImplementation  implements BLFacade {
+public class BLFacadeImplementation implements BLFacade {
 	 private static final int baseSize = 160;
 
 		private static final String basePath="src/main/resources/images/";
 		HibernateDataAccess dbManager;
 
-	public BLFacadeImplementation()  {		
-		System.out.println("Creating BLFacadeImplementation instance");
-		dbManager=new HibernateDataAccess();		
-	}
-	
-    public BLFacadeImplementation(HibernateDataAccess da)  {
-		System.out.println("Creating BLFacadeImplementation instance with DataAccess parameter");
-		dbManager=da;		
-	}
-    
+	    
 
-
-	public Sale createSale(String title, String description,int status, float price, Date pubDate, String sellerEmail, File file) throws  ParamNullException, MustBeLaterThanTodayException, SaleAlreadyExistException {
-		
-		Sale product=dbManager.createSale(title, description, status, price, pubDate, sellerEmail, file);		
-		
-		return product;
-   };
-
-	public List<Sale> getSales(String desc){
-		
-		List<Sale>  rides=dbManager.getSales(desc);
-		
-		return rides;
+	public BLFacadeImplementation() {
+		this.dbManager = new HibernateDataAccess();
 	}
-	
-	
-		public List<Sale> getPublishedSales(String desc, Date pubDate) {
-			
-			List<Sale>  rides=dbManager.getPublishedSales(desc,pubDate);
-			
-			return rides;
+
+	public BLFacadeImplementation(HibernateDataAccess da) {
+		this.dbManager = (da != null) ? da : new HibernateDataAccess();
+	}
+
+	@Override
+	public Usuario registrarUsuario(String nombre, String correo, String password, String tipo) {
+		return dbManager.createAndStoreUsuario(nombre, correo, password);
+	}
+
+	@Override
+	public Usuario loginUsuario(String nombre, String password) {
+		Usuario u = dbManager.findUsuarioByNombre(nombre);
+		if (u != null && u.getPassword() != null && u.getPassword().equals(password)) {
+			return u;
 		}
- public BufferedImage getFile(String fileName) {
-		return dbManager.getFile(fileName);
+		return null;
 	}
 
-    
-	public void close() {
-		DataAccess dB4oManager=new DataAccess();
-		dB4oManager.close();
-
+	@Override
+	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file) {
+		return dbManager.createSale(title, description, status, price, pubDate, sellerEmail, file);
 	}
 
-	
-	 
-    public Image downloadImage(String imageName) {
+	@Override
+	public List<Sale> getSales(String desc) {
+		return dbManager.getSales(desc);
+	}
+
+	@Override
+	public List<Sale> getPublishedSales(String desc, Date pubDate) {
+		return dbManager.getPublishedSales(desc, pubDate);
+	}
+	public Image downloadImage(String imageName) {
         File image = new File(basePath+imageName);
         try {
             return ImageIO.read(image);
@@ -83,7 +65,5 @@ public class BLFacadeImplementation  implements BLFacade {
         }
         return null;
     }
-
-    
+	
 }
-
