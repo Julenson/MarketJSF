@@ -4,6 +4,7 @@
 	xmlns:h="jakarta.faces.html"
 	xmlns:f="jakarta.faces.core">
 	<f:view locale="#{index.locale}">
+		<f:loadBundle basename="Etiquetas" var="msg"/>
 		<h:head>
 			<meta charset="UTF-8"/>
 			<title>#{msg['MainGUI.MainTitle']}</title>
@@ -17,16 +18,16 @@
 				</h:selectOneMenu>
 				<h3>#{msg['MainGUI.SelectOption']}</h3>
 				<p>
-					<h:commandButton value="#{msg['MainGUI.QuerySales']}" action="querySales"/>
+					<h:commandButton value="#{msg['MainGUI.QuerySales']}" action="QuerySales"/>
 				</p>
 				<p>
-					<h:commandButton value="#{msg['MainGUI.CreateSale']}" action="createSale"/>
+					<h:commandButton value="#{msg['MainGUI.CreateSale']}" action="CreateSale"/>
 				</p>
 				<p>
-					<h:commandButton value= "Registro" action = "Registro"/>
+					<h:commandButton value="Registro" action="Registro"/>
 				</p>
 				<p>
-					<h:commandButton value= "Iniciar sesion" action = "Login"/>
+					<h:commandButton value="Iniciar sesion" action="Login"/>
 				</p>
 			</h:form>
 		</h:body>
