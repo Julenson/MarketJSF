@@ -10,12 +10,14 @@
 
 		<!-- Clases de entidad -->
 		<class>domain.Sale</class>
+		<class>domain.Seller</class>
+		<class>domain.Usuario</class>
 
 		<properties>
 			<property name="jakarta.persistence.jdbc.driver"
 				value="org.mariadb.jdbc.Driver" />
 			<property name="jakarta.persistence.jdbc.url"
-				value="jdbc:mariadb://localhost:3306/sales_db?createDatabaseIfNotExist=true" />
+				value="jdbc:mariadb://localhost:3306/market"/>
 			<property name="jakarta.persistence.jdbc.user" value="root" />
 			<property name="jakarta.persistence.jdbc.password" value="admin" />
 
