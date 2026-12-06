@@ -1,52 +1,63 @@
 package web.bean;
 
 import java.io.Serializable;
-import java.util.Date;
-import java.util.List;
 
 import businessLogic.BLFacade;
-import domain.Sale;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
-import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import modelo.dominio.Usuario;
 
-@Named("registro")
+@Named("registroBean")
 @ViewScoped
 public class RegistroBean implements Serializable {
+
 	private static final long serialVersionUID = 1L;
 
-	@Inject
-	private IndexBean index;
+	private Usuario usuario = new Usuario();
+	private String confirmarPassword;
 
-	private String desc;
-	private List<Sale> sales;
-
-
-	public String getDesc() {
-		return desc;
-	}
-	public void setDesc(String desc) {
-		this.desc = desc;
-	}
-	public List<Sale> getSales() {
-		return sales;
-	}
-	public void setSales(List<Sale> sales) {
-		this.sales = sales;
+	public Usuario getUsuario() {
+		return usuario;
 	}
 
+	public void setUsuario(Usuario usuario) {
+		this.usuario = usuario;
+	}
 
-	public void searchSales() {
-		BLFacade bl = FacadeBean.getBussinesLogic();
-		if (desc == null) {
-			desc = "";
+	public String getConfirmarPassword() {
+		return confirmarPassword;
+	}
+
+	public void setConfirmarPassword(String confirmarPassword) {
+		this.confirmarPassword = confirmarPassword;
+	}
+
+	public String registrar() {
+		FacesContext context = FacesContext.getCurrentInstance();
+
+		if (usuario.getPassword() == null || !usuario.getPassword().equals(confirmarPassword)) {
+			context.addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Las contraseñas no coinciden.", null));
+			return null;
 		}
-		sales = bl.getPublishedSales(desc, new Date());
-		if (sales.isEmpty()) {
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(index.getString("QuerySalesGUI.NoProducts")));
+
+		try {
+			BLFacade bl = FacadeBean.getBussinesLogic();
+			if (usuario.getTipo() == null || usuario.getTipo().isBlank()) {
+				usuario.setTipo("usuario");
+			}
+			bl.registrarUsuario(usuario.getNombre(), usuario.getCorreo(), usuario.getPassword(), usuario.getTipo());
+			context.addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_INFO, "Usuario registrado correctamente.", null));
+			usuario = new Usuario();
+			confirmarPassword = null;
+			return "Login";
+		} catch (Exception e) {
+			context.addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "No se pudo registrar el usuario: " + e.getMessage(), null));
+			return null;
 		}
 	}
 }
