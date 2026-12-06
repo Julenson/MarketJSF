@@ -55,7 +55,7 @@ public interface BLFacade {
 	
 		
 	 public Image downloadImage(String imageName);
-	 void close();
+	 
 	
 
 	
