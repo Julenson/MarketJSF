@@ -8,17 +8,17 @@ import java.util.List;
 
 import javax.imageio.ImageIO;
 
+import exceptions.MustBeLaterThanTodayException;
+import exceptions.ParamNullException;
+import exceptions.SaleAlreadyExistException;
 import modelo.dominio.Sale;
 import modelo.dominio.Usuario;
 import principal.HibernateDataAccess;
 
 public class BLFacadeImplementation implements BLFacade {
-	 private static final int baseSize = 160;
-
-		private static final String basePath="src/main/resources/images/";
-		HibernateDataAccess dbManager;
-
-	    
+	private static final int baseSize = 160;
+	private static final String basePath = "src/main/resources/images/";
+	HibernateDataAccess dbManager;
 
 	public BLFacadeImplementation() {
 		this.dbManager = new HibernateDataAccess();
@@ -30,7 +30,7 @@ public class BLFacadeImplementation implements BLFacade {
 
 	@Override
 	public Usuario registrarUsuario(String nombre, String correo, String password, String tipo) {
-		return dbManager.createAndStoreUsuario(nombre, correo, password);
+		return dbManager.createAndStoreUsuario(nombre, password, tipo);
 	}
 
 	@Override
@@ -43,7 +43,8 @@ public class BLFacadeImplementation implements BLFacade {
 	}
 
 	@Override
-	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file) {
+	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file)
+			throws ParamNullException, MustBeLaterThanTodayException, SaleAlreadyExistException {
 		return dbManager.createSale(title, description, status, price, pubDate, sellerEmail, file);
 	}
 
@@ -56,14 +57,14 @@ public class BLFacadeImplementation implements BLFacade {
 	public List<Sale> getPublishedSales(String desc, Date pubDate) {
 		return dbManager.getPublishedSales(desc, pubDate);
 	}
+
 	public Image downloadImage(String imageName) {
-        File image = new File(basePath+imageName);
-        try {
-            return ImageIO.read(image);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-	
+		File image = new File(basePath + imageName);
+		try {
+			return ImageIO.read(image);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
 }
