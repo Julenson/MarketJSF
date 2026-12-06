@@ -4,7 +4,6 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -59,7 +58,7 @@ public class HibernateDataAccess {
             usuario.setNombre(nombre.trim());
             usuario.setCorreo(correo.trim().toLowerCase());
             usuario.setPassword(password);
-            usuario.setTipo(tipo == null || tipo.isBlank() ? "usuario" : tipo);
+            usuario.setTipo(tipo == null || tipo.isBlank() ? "usuario" : tipo.trim());
 
             em.persist(usuario);
             em.getTransaction().commit();
@@ -110,10 +109,14 @@ public class HibernateDataAccess {
     }
 
     public boolean deleteUsuario(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return false;
+        }
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
-            Usuario usuario = em.find(Usuario.class, nombre);
+            Usuario usuario = em.find(Usuario.class, nombre.trim());
             if (usuario == null) {
                 em.getTransaction().rollback();
                 return false;
@@ -144,7 +147,9 @@ public class HibernateDataAccess {
         if (price <= 0) {
             throw new IllegalArgumentException("El precio debe ser mayor que cero.");
         }
-        if (pubDate.before(UtilDate.trim(new Date()))) {
+
+        Date fechaLimpia = UtilDate.trim(pubDate);
+        if (fechaLimpia.before(UtilDate.trim(new Date()))) {
             throw new MustBeLaterThanTodayException(
                     ResourceBundle.getBundle("Etiquetas").getString(
                             "DataAccess.ErrorSaleMustBeLaterThanToday"));
@@ -157,8 +162,6 @@ public class HibernateDataAccess {
             String email = sellerEmail.trim().toLowerCase();
             Seller seller = em.find(Seller.class, email);
 
-            // Si todavía no hay Seller, se obtiene el usuario registrado por correo
-            // y se crea su registro de vendedor.
             if (seller == null) {
                 TypedQuery<Usuario> userQuery = em.createQuery(
                         "SELECT u FROM Usuario u WHERE u.correo = :correo", Usuario.class);
@@ -175,11 +178,12 @@ public class HibernateDataAccess {
                 em.persist(seller);
             }
 
+            String tituloLimpio = title.trim();
             Long duplicadas = em.createQuery(
                     "SELECT COUNT(s) FROM Sale s WHERE s.seller.email = :email AND s.title = :title",
                     Long.class)
                     .setParameter("email", email)
-                    .setParameter("title", title.trim())
+                    .setParameter("title", tituloLimpio)
                     .getSingleResult();
 
             if (duplicadas > 0) {
@@ -188,18 +192,13 @@ public class HibernateDataAccess {
                                 "DataAccess.SaleAlreadyExist"));
             }
 
-            Sale sale = seller.addSale(title.trim(), description.trim(), status,
-                    price, pubDate, file);
+            Sale sale = seller.addSale(tituloLimpio, description.trim(), status,
+                    price, fechaLimpia, file);
             em.persist(sale);
             em.getTransaction().commit();
             return sale;
 
-        } catch (SaleAlreadyExistException ex) {
-            if (em.getTransaction().isActive()) {
-                em.getTransaction().rollback();
-            }
-            throw ex;
-        } catch (RuntimeException ex) {
+        } catch (SaleAlreadyExistException | RuntimeException ex) {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
             }
