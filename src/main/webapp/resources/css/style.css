@@ -1,13 +1,124 @@
+/* Reset básico y tipografía moderna */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 body {
-	background-color: lightblue;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+    color: #102a43;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
 }
 
-h3 {
-	color: red;
-	text-align: center;
+/* Tarjeta principal del formulario */
+#indexForm {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 2.5rem 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(16, 42, 67, 0.08);
+    text-align: center;
 }
 
-p {
-	font-family: verdana;
-	font-size: 20px;
+/* Título principal */
+#indexForm h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #102a43;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+}
+
+/* Selector de idioma (<h:selectOneMenu id="languages">) */
+#indexForm select,
+select[id$="languages"] {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: #334e68;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 1.75rem;
+}
+
+#indexForm select:hover,
+select[id$="languages"]:hover {
+    border-color: #94a3b8;
+}
+
+#indexForm select:focus,
+select[id$="languages"]:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    background-color: #ffffff;
+}
+
+/* Subtítulo ("Selecciona una opción") */
+#indexForm h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #627d98;
+    margin-bottom: 1.25rem;
+}
+
+/* Contenedores <p> de cada botón */
+#indexForm p {
+    margin-bottom: 0.85rem;
+}
+
+#indexForm p:last-child {
+    margin-bottom: 0;
+}
+
+/* Botones principales (<h:commandButton>) */
+#indexForm input[type="submit"] {
+    width: 100%;
+    padding: 0.8rem 1.2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #ffffff;
+    background-color: #2563eb;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+
+#indexForm input[type="submit"]:hover {
+    background-color: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+#indexForm input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+/* Estilo secundario diferenciado para los dos últimos botones (Registro e Iniciar sesión) */
+#indexForm p:nth-last-child(-n+2) input[type="submit"] {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    box-shadow: none;
+}
+
+#indexForm p:nth-last-child(-n+2) input[type="submit"]:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
 }
