@@ -1,4 +1,3 @@
-
 package web.bean;
 
 import java.io.File;
@@ -17,6 +16,7 @@ import org.primefaces.model.file.UploadedFile;
 
 import businessLogic.BLFacade;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
@@ -48,7 +48,6 @@ public class CreateSaleBean implements Serializable {
     }
 
     private Date trimDate(Date date) {
-
         if (date == null) {
             return null;
         }
@@ -65,17 +64,14 @@ public class CreateSaleBean implements Serializable {
     }
 
     public String crearProducto() {
-
         FacesContext context = FacesContext.getCurrentInstance();
+        ExternalContext externalContext = context.getExternalContext();
 
         try {
-
-            // Obtener el correo del usuario autenticado
-            Object correoSesion = context.getExternalContext()
-                    .getSessionMap().get("usuarioCorreo");
+            Object correoSesion = externalContext.getSessionMap().get("usuarioCorreo");
 
             if (correoSesion == null) {
-
+                externalContext.getFlash().setKeepMessages(true);
                 context.addMessage(null,
                         new FacesMessage(
                                 FacesMessage.SEVERITY_ERROR,
@@ -87,10 +83,8 @@ public class CreateSaleBean implements Serializable {
 
             String sellerEmail = correoSesion.toString();
 
-            // Comprobar los campos
             if (title == null || title.isBlank()
                     || description == null || description.isBlank()) {
-
                 throw new IllegalArgumentException(
                         "El título y la descripción son obligatorios.");
             }
@@ -112,13 +106,10 @@ public class CreateSaleBean implements Serializable {
                         "Selecciona un estado válido.");
             }
 
-            // Guardar imagen
             File imageFile = convertUploadedFileToFile(uploadedFile);
 
-            // Obtener la fachada
             BLFacade facade = FacadeBean.getBussinesLogic();
 
-            // Crear producto mediante Hibernate
             facade.createSale(
                     title.trim(),
                     description.trim(),
@@ -129,6 +120,7 @@ public class CreateSaleBean implements Serializable {
                     imageFile
             );
 
+            externalContext.getFlash().setKeepMessages(true);
             context.addMessage(null,
                     new FacesMessage(
                             FacesMessage.SEVERITY_INFO,
@@ -138,7 +130,6 @@ public class CreateSaleBean implements Serializable {
             return "index?faces-redirect=true";
 
         } catch (Exception e) {
-
             context.addMessage(null,
                     new FacesMessage(
                             FacesMessage.SEVERITY_ERROR,
@@ -150,44 +141,32 @@ public class CreateSaleBean implements Serializable {
     }
 
     private File convertUploadedFileToFile(UploadedFile file) {
-
         if (file == null || file.getSize() == 0) {
             return null;
         }
 
         try {
-
             String originalName = Paths.get(file.getFileName())
                     .getFileName().toString();
 
-            String storedName = UUID.randomUUID()
-                    + "_" + originalName;
+            String storedName = UUID.randomUUID() + "_" + originalName;
 
             Path uploadDirectory = Paths.get("uploads");
-
             Files.createDirectories(uploadDirectory);
 
             Path destination = uploadDirectory.resolve(storedName);
 
             try (java.io.InputStream input = file.getInputStream()) {
-
-                Files.copy(
-                        input,
-                        destination,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
+                Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
             }
 
             return destination.toFile();
 
         } catch (Exception e) {
-
             throw new IllegalStateException(
                     "No se pudo guardar la imagen del producto.", e);
         }
     }
-
-    // GETTERS Y SETTERS
 
     public String getTitle() {
         return title;
