@@ -9,9 +9,9 @@
 		<provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
 		<!-- Clases de entidad -->
-		<class>domain.Sale</class>
-		<class>domain.Seller</class>
-		<class>domain.Usuario</class>
+        <class>modelo.dominio.Sale</class>
+        <class>modelo.dominio.Seller</class>
+        <class>modelo.dominio.Usuario</class>
 
 		<properties>
 			<property name="jakarta.persistence.jdbc.driver"
