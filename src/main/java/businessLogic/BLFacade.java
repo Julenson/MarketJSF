@@ -5,6 +5,9 @@ import java.io.File;
 import java.util.Date;
 import java.util.List;
 
+import exceptions.MustBeLaterThanTodayException;
+import exceptions.ParamNullException;
+import exceptions.SaleAlreadyExistException;
 import modelo.dominio.Sale;
 import modelo.dominio.Usuario;
 
@@ -24,9 +27,12 @@ public interface BLFacade {
 	 * @param category of a product
 	 * @param publicationDate
 	 * @return Sale
+	 * @throws SaleAlreadyExistException 
+	 * @throws MustBeLaterThanTodayException 
+	 * @throws ParamNullException 
 	 */
      
-	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file) ;
+	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file) throws ParamNullException, MustBeLaterThanTodayException, SaleAlreadyExistException ;
 	
 	
 	/**
