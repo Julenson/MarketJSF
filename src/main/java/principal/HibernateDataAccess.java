@@ -23,168 +23,245 @@ import modelo.dominio.Seller;
 import modelo.dominio.Usuario;
 
 public class HibernateDataAccess {
-	private static final int baseSize = 160;
-	private static final String basePath = "src/main/resources/images/";
 
-	public Usuario createAndStoreUsuario(String nombre, String password, String tipo) {
-		EntityManager em = JPAUtil.getEntityManager();
-		Usuario u = new Usuario();
-		try {
-			em.getTransaction().begin();
-			u.setNombre(nombre);
-			u.setPassword(password);
-			u.setTipo(tipo);
-			em.persist(u);
-			em.getTransaction().commit();
-			return u;
-		} catch (Exception ex) {
-			if (em.getTransaction().isActive()) {
-				em.getTransaction().rollback();
-			}
-			throw ex;
-		} finally {
-			em.close();
-		}
-	}
+    private static final int BASE_SIZE = 160;
+    private static final String BASE_PATH = "uploads" + File.separator;
 
-	public Usuario findUsuarioByNombre(String nombre) {
-		if (nombre == null) {
-			return null;
-		}
-		EntityManager em = JPAUtil.getEntityManager();
-		try {
-			TypedQuery<Usuario> q = em.createQuery(
-					"SELECT u FROM Usuario u WHERE u.nombre = :nombre", Usuario.class);
-			q.setParameter("nombre", nombre);
-			List<Usuario> resultados = q.getResultList();
-			return resultados.isEmpty() ? null : resultados.get(0);
-		} finally {
-			em.close();
-		}
-	}
+    public Usuario createAndStoreUsuario(String nombre, String correo,
+                                         String password, String tipo) {
+        if (nombre == null || nombre.isBlank() || correo == null || correo.isBlank()
+                || password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Nombre, correo y contraseña son obligatorios.");
+        }
 
-	public boolean deleteUsuario(String usuario) {
-		EntityManager em = JPAUtil.getEntityManager();
-		try {
-			em.getTransaction().begin();
-			Usuario u = em.find(Usuario.class, usuario);
-			if (u == null) {
-				System.out.println("Error: el usuario no existe: " + usuario);
-				em.getTransaction().rollback();
-				return false;
-			}
-			em.remove(u);
-			em.getTransaction().commit();
-			return true;
-		} catch (Exception e) {
-			if (em.getTransaction().isActive()) {
-				em.getTransaction().rollback();
-			}
-			System.out.println("Error: " + e.toString());
-			return false;
-		} finally {
-			em.close();
-		}
-	}
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
 
-	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file)
-			throws ParamNullException, MustBeLaterThanTodayException, SaleAlreadyExistException {
+            Long nombreExiste = em.createQuery(
+                    "SELECT COUNT(u) FROM Usuario u WHERE u.nombre = :nombre", Long.class)
+                    .setParameter("nombre", nombre.trim())
+                    .getSingleResult();
 
-		if (title == null || description == null || pubDate == null || sellerEmail == null) {
-			throw new ParamNullException(ResourceBundle.getBundle("Etiquetas").getString("DataAccess.ParamNullException"));
-		}
-		if (pubDate.before(UtilDate.trim(new Date()))) {
-			throw new MustBeLaterThanTodayException(ResourceBundle.getBundle("Etiquetas").getString("DataAccess.ErrorSaleMustBeLaterThanToday"));
-		}
+            Long correoExiste = em.createQuery(
+                    "SELECT COUNT(u) FROM Usuario u WHERE u.correo = :correo", Long.class)
+                    .setParameter("correo", correo.trim().toLowerCase())
+                    .getSingleResult();
 
-		EntityManager em = JPAUtil.getEntityManager();
-		try {
-			em.getTransaction().begin();
-			Seller seller = em.find(Seller.class, sellerEmail);
-			if (seller.doesSaleExists(title)) {
-				em.getTransaction().commit();
-				throw new SaleAlreadyExistException(ResourceBundle.getBundle("Etiquetas").getString("DataAccess.SaleAlreadyExist"));
-			}
-			Sale s = seller.addSale(title, description, status, price, pubDate, file);
+            if (nombreExiste > 0) {
+                throw new IllegalArgumentException("Ya existe un usuario con ese nombre.");
+            }
+            if (correoExiste > 0) {
+                throw new IllegalArgumentException("Ya existe un usuario con ese correo.");
+            }
 
-			em.persist(s);
-			em.getTransaction().commit();
-			return s;
-		} catch (SaleAlreadyExistException e) {
-			throw e;
-		} catch (Exception e) {
-			if (em.getTransaction().isActive()) {
-				em.getTransaction().rollback();
-			}
-			return null;
-		} finally {
-			em.close();
-		}
-	}
+            Usuario usuario = new Usuario();
+            usuario.setNombre(nombre.trim());
+            usuario.setCorreo(correo.trim().toLowerCase());
+            usuario.setPassword(password);
+            usuario.setTipo(tipo == null || tipo.isBlank() ? "usuario" : tipo);
 
-	public List<Sale> getSales(String desc) {
-		EntityManager em = JPAUtil.getEntityManager();
-		List<Sale> res = new ArrayList<Sale>();
+            em.persist(usuario);
+            em.getTransaction().commit();
+            return usuario;
 
-		try {
-			em.getTransaction().begin();
-			TypedQuery<Sale> q = em.createQuery("SELECT s FROM Sale s WHERE s.title LIKE :desc", Sale.class);
-			q.setParameter("desc", "%" + desc + "%");
-			List<Sale> sales = q.getResultList();
-			for (Sale sale : sales) {
-				res.add(sale);
-			}
-			em.getTransaction().commit();
-		} catch (Exception e) {
-			if (em.getTransaction().isActive()) {
-				em.getTransaction().rollback();
-			}
-		} finally {
-			em.close();
-		}
-		return res;
-	}
+        } catch (RuntimeException ex) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw ex;
+        } finally {
+            em.close();
+        }
+    }
 
-	public List<Sale> getPublishedSales(String desc, Date pubDate) {
-		EntityManager em = JPAUtil.getEntityManager();
-		List<Sale> res = new ArrayList<Sale>();
+    public Usuario findUsuarioByNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return null;
+        }
 
-		try {
-			em.getTransaction().begin();
-			TypedQuery<Sale> q = em.createQuery("SELECT s FROM Sale s WHERE s.title LIKE :desc AND s.pubDate <= :pubDate", Sale.class);
-			q.setParameter("desc", "%" + desc + "%");
-			q.setParameter("pubDate", pubDate);
-			List<Sale> sales = q.getResultList();
-			for (Sale sale : sales) {
-				res.add(sale);
-			}
-			em.getTransaction().commit();
-		} catch (Exception e) {
-			if (em.getTransaction().isActive()) {
-				em.getTransaction().rollback();
-			}
-		} finally {
-			em.close();
-		}
-		return res;
-	}
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            TypedQuery<Usuario> query = em.createQuery(
+                    "SELECT u FROM Usuario u WHERE u.nombre = :nombre", Usuario.class);
+            query.setParameter("nombre", nombre.trim());
+            List<Usuario> resultados = query.getResultList();
+            return resultados.isEmpty() ? null : resultados.get(0);
+        } finally {
+            em.close();
+        }
+    }
 
-	public BufferedImage getFile(String fileName) {
-		File file = new File(basePath + fileName);
-		BufferedImage targetImg = null;
-		try {
-			targetImg = rescale(ImageIO.read(file));
-		} catch (IOException ex) {
-		}
-		return targetImg;
-	}
+    public Usuario findUsuarioByCorreo(String correo) {
+        if (correo == null || correo.isBlank()) {
+            return null;
+        }
 
-	public BufferedImage rescale(BufferedImage originalImage) {
-		System.out.println("rescale " + originalImage);
-		BufferedImage resizedImage = new BufferedImage(baseSize, baseSize, BufferedImage.TYPE_INT_RGB);
-		Graphics2D g = resizedImage.createGraphics();
-		g.drawImage(originalImage, 0, 0, baseSize, baseSize, null);
-		g.dispose();
-		return resizedImage;
-	}
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            TypedQuery<Usuario> query = em.createQuery(
+                    "SELECT u FROM Usuario u WHERE u.correo = :correo", Usuario.class);
+            query.setParameter("correo", correo.trim().toLowerCase());
+            List<Usuario> resultados = query.getResultList();
+            return resultados.isEmpty() ? null : resultados.get(0);
+        } finally {
+            em.close();
+        }
+    }
+
+    public boolean deleteUsuario(String nombre) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Usuario usuario = em.find(Usuario.class, nombre);
+            if (usuario == null) {
+                em.getTransaction().rollback();
+                return false;
+            }
+            em.remove(usuario);
+            em.getTransaction().commit();
+            return true;
+        } catch (RuntimeException ex) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw ex;
+        } finally {
+            em.close();
+        }
+    }
+
+    public Sale createSale(String title, String description, int status, float price,
+                           Date pubDate, String sellerEmail, File file)
+            throws ParamNullException, MustBeLaterThanTodayException,
+                   SaleAlreadyExistException {
+
+        if (title == null || title.isBlank() || description == null
+                || description.isBlank() || pubDate == null
+                || sellerEmail == null || sellerEmail.isBlank()) {
+            throw new ParamNullException("Faltan datos obligatorios para crear el producto.");
+        }
+        if (price <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor que cero.");
+        }
+        if (pubDate.before(UtilDate.trim(new Date()))) {
+            throw new MustBeLaterThanTodayException(
+                    ResourceBundle.getBundle("Etiquetas").getString(
+                            "DataAccess.ErrorSaleMustBeLaterThanToday"));
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+
+            String email = sellerEmail.trim().toLowerCase();
+            Seller seller = em.find(Seller.class, email);
+
+            // Si todavía no hay Seller, se obtiene el usuario registrado por correo
+            // y se crea su registro de vendedor.
+            if (seller == null) {
+                TypedQuery<Usuario> userQuery = em.createQuery(
+                        "SELECT u FROM Usuario u WHERE u.correo = :correo", Usuario.class);
+                userQuery.setParameter("correo", email);
+                List<Usuario> usuarios = userQuery.getResultList();
+
+                if (usuarios.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "No existe un usuario registrado con el correo " + email);
+                }
+
+                Usuario usuario = usuarios.get(0);
+                seller = new Seller(usuario.getCorreo(), usuario.getNombre());
+                em.persist(seller);
+            }
+
+            Long duplicadas = em.createQuery(
+                    "SELECT COUNT(s) FROM Sale s WHERE s.seller.email = :email AND s.title = :title",
+                    Long.class)
+                    .setParameter("email", email)
+                    .setParameter("title", title.trim())
+                    .getSingleResult();
+
+            if (duplicadas > 0) {
+                throw new SaleAlreadyExistException(
+                        ResourceBundle.getBundle("Etiquetas").getString(
+                                "DataAccess.SaleAlreadyExist"));
+            }
+
+            Sale sale = seller.addSale(title.trim(), description.trim(), status,
+                    price, pubDate, file);
+            em.persist(sale);
+            em.getTransaction().commit();
+            return sale;
+
+        } catch (SaleAlreadyExistException ex) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw ex;
+        } catch (RuntimeException ex) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw ex;
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Sale> getSales(String desc) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            TypedQuery<Sale> query = em.createQuery(
+                    "SELECT s FROM Sale s WHERE s.title LIKE :desc", Sale.class);
+            query.setParameter("desc", "%" + (desc == null ? "" : desc) + "%");
+            return query.getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Sale> getPublishedSales(String desc, Date pubDate) {
+        if (pubDate == null) {
+            throw new IllegalArgumentException("La fecha de publicación no puede ser null.");
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            TypedQuery<Sale> query = em.createQuery(
+                    "SELECT s FROM Sale s WHERE s.title LIKE :desc AND s.pubDate <= :pubDate",
+                    Sale.class);
+            query.setParameter("desc", "%" + (desc == null ? "" : desc) + "%");
+            query.setParameter("pubDate", pubDate);
+            return query.getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public BufferedImage getFile(String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            return null;
+        }
+        File file = new File(BASE_PATH + fileName);
+        try {
+            BufferedImage image = ImageIO.read(file);
+            return image == null ? null : rescale(image);
+        } catch (IOException ex) {
+            System.err.println("No se pudo leer la imagen: " + ex.getMessage());
+            return null;
+        }
+    }
+
+    public BufferedImage rescale(BufferedImage originalImage) {
+        if (originalImage == null) {
+            return null;
+        }
+        BufferedImage resizedImage = new BufferedImage(
+                BASE_SIZE, BASE_SIZE, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = resizedImage.createGraphics();
+        graphics.drawImage(originalImage, 0, 0, BASE_SIZE, BASE_SIZE, null);
+        graphics.dispose();
+        return resizedImage;
+    }
 }
