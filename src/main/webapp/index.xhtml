@@ -2,7 +2,8 @@
 <html lang="es"
 	xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="jakarta.faces.html"
-	xmlns:f="jakarta.faces.core">
+	xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui">
 	<f:view locale="#{index.locale}">
 		<f:loadBundle basename="Etiquetas" var="msg"/>
 		<h:head>
@@ -12,22 +13,41 @@
 		<h:body>
 			<h:form id="indexForm">
 				<h2>#{msg['MainGUI.MainTitle']}</h2>
+
+				<h:panelGroup rendered="#{sessionBean.loggedIn}">
+					<p>Sesión iniciada como: <strong>#{sessionBean.currentSeller.name}</strong></p>
+				</h:panelGroup>
+
 				<h:selectOneMenu id="languages" value="#{index.language}">
 					<f:selectItems value="#{index.languages}"/>
 					<f:ajax event="change" listener="#{index.listener}" render="@all"/>
 				</h:selectOneMenu>
+
 				<h3>#{msg['MainGUI.SelectOption']}</h3>
+
 				<p>
 					<h:commandButton value="#{msg['MainGUI.QuerySales']}" action="QuerySales"/>
 				</p>
 				<p>
 					<h:commandButton value="#{msg['MainGUI.CreateSale']}" action="CreateSale"/>
 				</p>
-				<p>
+				<p rendered="#{sessionBean.loggedIn}">
+					<p:commandButton value="Mis productos"
+					                 icon="pi pi-box"
+					                 action="#{sessionBean.goToMyProducts}"
+					                 ajax="false"/>
+				</p>
+				<p rendered="#{not sessionBean.loggedIn}">
 					<h:commandButton value="Registro" action="Registro"/>
 				</p>
-				<p>
+				<p rendered="#{not sessionBean.loggedIn}">
 					<h:commandButton value="Iniciar sesion" action="Login"/>
+				</p>
+				<p rendered="#{sessionBean.loggedIn}">
+					<p:commandButton value="Cerrar sesión"
+					                 icon="pi pi-sign-out"
+					                 action="#{sessionBean.logout}"
+					                 ajax="false"/>
 				</p>
 			</h:form>
 		</h:body>
