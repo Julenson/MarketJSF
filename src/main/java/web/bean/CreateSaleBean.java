@@ -18,6 +18,7 @@ import businessLogic.BLFacade;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
@@ -61,6 +62,24 @@ public class CreateSaleBean implements Serializable {
         cal.set(Calendar.MILLISECOND, 0);
 
         return cal.getTime();
+    }
+
+    public void onDateSelect(AjaxBehaviorEvent event) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        if (publicationDate != null) {
+            context.addMessage(null, new FacesMessage(
+                    FacesMessage.SEVERITY_INFO,
+                    "Fecha seleccionada: " + publicationDate,
+                    null));
+        }
+    }
+
+    public void listener(AjaxBehaviorEvent event) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        context.addMessage(null, new FacesMessage(
+                FacesMessage.SEVERITY_INFO,
+                "Estado seleccionado: " + statusSelected,
+                null));
     }
 
     public String crearProducto() {
