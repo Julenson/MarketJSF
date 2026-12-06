@@ -16,55 +16,65 @@ import modelo.dominio.Usuario;
 import principal.HibernateDataAccess;
 
 public class BLFacadeImplementation implements BLFacade {
-	private static final int baseSize = 160;
-	private static final String basePath = "src/main/resources/images/";
-	HibernateDataAccess dbManager;
 
-	public BLFacadeImplementation() {
-		this.dbManager = new HibernateDataAccess();
-	}
+    private static final String BASE_PATH = "src/main/resources/images/";
+    private final HibernateDataAccess dbManager;
 
-	public BLFacadeImplementation(HibernateDataAccess da) {
-		this.dbManager = (da != null) ? da : new HibernateDataAccess();
-	}
+    public BLFacadeImplementation() {
+        this(new HibernateDataAccess());
+    }
 
-	@Override
-	public Usuario registrarUsuario(String nombre, String correo, String password, String tipo) {
-		return dbManager.createAndStoreUsuario(nombre, password, tipo);
-	}
+    public BLFacadeImplementation(HibernateDataAccess da) {
+        this.dbManager = da != null ? da : new HibernateDataAccess();
+    }
 
-	@Override
-	public Usuario loginUsuario(String nombre, String password) {
-		Usuario u = dbManager.findUsuarioByNombre(nombre);
-		if (u != null && u.getPassword() != null && u.getPassword().equals(password)) {
-			return u;
-		}
-		return null;
-	}
+    @Override
+    public Usuario registrarUsuario(String nombre, String correo,
+                                    String password, String tipo) {
+        return dbManager.createAndStoreUsuario(nombre, correo, password, tipo);
+    }
 
-	@Override
-	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file)
-			throws ParamNullException, MustBeLaterThanTodayException, SaleAlreadyExistException {
-		return dbManager.createSale(title, description, status, price, pubDate, sellerEmail, file);
-	}
+    @Override
+    public Usuario loginUsuario(String nombre, String password) {
+        if (nombre == null || password == null) {
+            return null;
+        }
 
-	@Override
-	public List<Sale> getSales(String desc) {
-		return dbManager.getSales(desc);
-	}
+        Usuario usuario = dbManager.findUsuarioByNombre(nombre);
+        if (usuario != null && usuario.getPassword() != null
+                && usuario.getPassword().equals(password)) {
+            return usuario;
+        }
+        return null;
+    }
 
-	@Override
-	public List<Sale> getPublishedSales(String desc, Date pubDate) {
-		return dbManager.getPublishedSales(desc, pubDate);
-	}
+    @Override
+    public Sale createSale(String title, String description, int status, float price,
+                           Date pubDate, String sellerEmail, File file)
+            throws ParamNullException, MustBeLaterThanTodayException,
+                   SaleAlreadyExistException {
+        return dbManager.createSale(title, description, status, price,
+                pubDate, sellerEmail, file);
+    }
 
-	public Image downloadImage(String imageName) {
-		File image = new File(basePath + imageName);
-		try {
-			return ImageIO.read(image);
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-		return null;
-	}
+    @Override
+    public List<Sale> getSales(String desc) {
+        return dbManager.getSales(desc);
+    }
+
+    @Override
+    public List<Sale> getPublishedSales(String desc, Date pubDate) {
+        return dbManager.getPublishedSales(desc, pubDate);
+    }
+
+    @Override
+    public Image downloadImage(String imageName) {
+        File image = new File(BASE_PATH + imageName);
+        try {
+            return ImageIO.read(image);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+            return null;
+        }
+    }
 }
