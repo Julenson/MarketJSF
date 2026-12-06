@@ -17,7 +17,9 @@
 		<faces.version>4.0.6</faces.version>
 		<servlet.version>6.0.0</servlet.version>
 		<cdi.version>4.0.1</cdi.version>
+		<jpa.version>3.1.0</jpa.version>
 		<weld.version>5.1.5.Final</weld.version>
+		<hibernate.version>6.6.13.Final</hibernate.version>
 		<junit.version>5.10.2</junit.version>
 	</properties>
 
@@ -34,6 +36,13 @@
 	</dependencyManagement>
 
 	<dependencies>
+		<!-- API Jakarta Persistence (JPA) -->
+		<dependency>
+			<groupId>jakarta.persistence</groupId>
+			<artifactId>jakarta.persistence-api</artifactId>
+			<version>${jpa.version}</version>
+		</dependency>
+
 		<!-- Jakarta Faces (Mojarra) -->
 		<dependency>
 			<groupId>org.glassfish</groupId>
@@ -49,12 +58,11 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- API CDI (provista en compilación) e implementación Weld -->
+		<!-- API CDI e implementación Weld -->
 		<dependency>
 			<groupId>jakarta.enterprise</groupId>
 			<artifactId>jakarta.enterprise.cdi-api</artifactId>
 			<version>${cdi.version}</version>
-			
 		</dependency>
 		<dependency>
 			<groupId>org.jboss.weld.servlet</groupId>
@@ -86,7 +94,7 @@
 		<dependency>
 			<groupId>org.hibernate.orm</groupId>
 			<artifactId>hibernate-core</artifactId>
-			<version>7.4.16.Final</version>
+			<version>${hibernate.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.mariadb.jdbc</groupId>
