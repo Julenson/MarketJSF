@@ -26,7 +26,7 @@ public class HibernateDataAccess {
 	private static final int baseSize = 160;
 
 	private static final String basePath="src/main/resources/images/";
-
+ 
 	 public Usuario createAndStoreUsuario(String nombre, String password,
 			 String tipo) {
 			 EntityManager em = JPAUtil.getEntityManager();
