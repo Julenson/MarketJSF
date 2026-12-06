@@ -151,7 +151,7 @@ public class HibernateDataAccess {
 
 		try {
 			em.getTransaction().begin();
-			TypedQuery<Sale> q = em.createQuery("SELECT s FROM Sale s WHERE s.title LIKE :desc AND s.pubdate <= :pubDate", Sale.class);
+			TypedQuery<Sale> q = em.createQuery("SELECT s FROM Sale s WHERE s.title LIKE :desc AND s.pubDate <= :pubDate", Sale.class);
 			q.setParameter("desc", "%" + desc + "%");
 			q.setParameter("pubDate", pubDate);
 			List<Sale> sales = q.getResultList();
