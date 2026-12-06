@@ -9,48 +9,50 @@
 		<h:head>
 			<meta charset="UTF-8"/>
 			<title>#{msg['MainGUI.MainTitle']}</title>
-			<h:outputStylesheet library="css" name="style.css"/>
-			
 		</h:head>
 		<h:body>
 			<h:form id="indexForm">
 				<h2>#{msg['MainGUI.MainTitle']}</h2>
-
-				<h:panelGroup rendered="#{sessionBean.loggedIn}">
-					<p>Sesión iniciada como: <strong>#{sessionBean.currentSeller.name}</strong></p>
-				</h:panelGroup>
 
 				<h:selectOneMenu id="languages" value="#{index.language}">
 					<f:selectItems value="#{index.languages}"/>
 					<f:ajax event="change" listener="#{index.listener}" render="@all"/>
 				</h:selectOneMenu>
 
-				<h3>#{msg['MainGUI.SelectOption']}</h3>
+				<!-- ANTES DE INICIAR SESIÓN: solo Iniciar sesión y Registro -->
+				<h:panelGroup rendered="#{not sessionBean.loggedIn}">
+					<h3>#{msg['MainGUI.SelectOption']}</h3>
+					<p>
+						<h:commandButton value="Iniciar sesion" action="Login"/>
+					</p>
+					<p>
+						<h:commandButton value="Registro" action="Registro"/>
+					</p>
+				</h:panelGroup>
 
-				<p>
-					<h:commandButton value="#{msg['MainGUI.QuerySales']}" action="QuerySales"/>
-				</p>
-				<p>
-					<h:commandButton value="#{msg['MainGUI.CreateSale']}" action="CreateSale"/>
-				</p>
-				<p rendered="#{sessionBean.loggedIn}">
-					<p:commandButton value="Mis productos"
-					                 icon="pi pi-box"
-					                 action="#{sessionBean.goToMyProducts}"
-					                 ajax="false"/>
-				</p>
-				<p rendered="#{not sessionBean.loggedIn}">
-					<h:commandButton value="Registro" action="Registro"/>
-				</p>
-				<p rendered="#{not sessionBean.loggedIn}">
-					<h:commandButton value="Iniciar sesion" action="Login"/>
-				</p>
-				<p rendered="#{sessionBean.loggedIn}">
-					<p:commandButton value="Cerrar sesión"
-					                 icon="pi pi-sign-out"
-					                 action="#{sessionBean.logout}"
-					                 ajax="false"/>
-				</p>
+				<!-- DESPUÉS DE INICIAR SESIÓN: Mis productos, Create Sale y Query Sale -->
+				<h:panelGroup rendered="#{sessionBean.loggedIn}">
+					<p>Sesión iniciada como: <strong>#{sessionBean.currentSeller.name}</strong></p>
+					<h3>#{msg['MainGUI.SelectOption']}</h3>
+					<p>
+						<p:commandButton value="Mis productos"
+						                 icon="pi pi-box"
+						                 action="#{sessionBean.goToMyProducts}"
+						                 ajax="false"/>
+					</p>
+					<p>
+						<h:commandButton value="#{msg['MainGUI.CreateSale']}" action="CreateSale"/>
+					</p>
+					<p>
+						<h:commandButton value="#{msg['MainGUI.QuerySales']}" action="QuerySales"/>
+					</p>
+					<p>
+						<p:commandButton value="Cerrar sesión"
+						                 icon="pi pi-sign-out"
+						                 action="#{sessionBean.logout}"
+						                 ajax="false"/>
+					</p>
+				</h:panelGroup>
 			</h:form>
 		</h:body>
 	</f:view>
