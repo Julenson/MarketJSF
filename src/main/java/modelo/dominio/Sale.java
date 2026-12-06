@@ -210,6 +210,10 @@ public class Sale implements Serializable {
 		return fileName;
 	}
 	
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+	
 	
 	public String toString(){
 		return saleNumber+";"+title+";"+price;  
