@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
@@ -14,7 +13,19 @@
 
     <div class="form-container">
 
-        <h:form id="formRegistro">
+        <h:panelGroup rendered="#{sessionBean.loggedIn}">
+            <p:panel header="Sesión ya iniciada">
+                <p>Ya tienes una sesión activa como <strong>#{sessionBean.currentSeller.name}</strong>.</p>
+                <p:commandButton value="Mis productos"
+                                 icon="pi pi-box"
+                                 action="#{sessionBean.goToMyProducts}"
+                                 ajax="false"/>
+                <h:outputText value=" "/>
+                <h:link outcome="index" value="Volver al inicio"/>
+            </p:panel>
+        </h:panelGroup>
+
+        <h:form id="formRegistro" rendered="#{not sessionBean.loggedIn}">
 
             <p:messages id="messages"
                         showDetail="true"
