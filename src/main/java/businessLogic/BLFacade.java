@@ -1,23 +1,18 @@
 package businessLogic;
 
+import java.awt.Image;
 import java.io.File;
 import java.util.Date;
 import java.util.List;
 
-import domain.Sale;
-import exceptions.FileNotUploadedException;
-import exceptions.MustBeLaterThanTodayException;
-import exceptions.ParamNullException;
-import exceptions.SaleAlreadyExistException;
+import modelo.dominio.Sale;
+import modelo.dominio.Usuario;
 
+public interface BLFacade {
+	
+	Usuario registrarUsuario(String nombre, String correo, String password, String tipo);
 
-import java.awt.image.BufferedImage;
-import java.awt.Image;
-
-import gui.*;
-
-public interface BLFacade  {
-	  
+	Usuario loginUsuario(String nombre, String password);
 
 	/**
 	 * This method creates/adds a product to a seller
@@ -30,8 +25,8 @@ public interface BLFacade  {
 	 * @param publicationDate
 	 * @return Sale
 	 */
-  
-	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file) throws  ParamNullException, MustBeLaterThanTodayException, SaleAlreadyExistException;
+     
+	public Sale createSale(String title, String description, int status, float price, Date pubDate, String sellerEmail, File file) ;
 	
 	
 	/**
@@ -60,6 +55,7 @@ public interface BLFacade  {
 	
 		
 	 public Image downloadImage(String imageName);
+	 void close();
 	
 
 	
