@@ -1,38 +1,72 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
- xmlns:h="jakarta.faces.html"
- xmlns:f="jakarta.faces.core"
- xmlns:p="primefaces"
- xmlns:ui="jakarta.faces.facelets">
-<ui:define name="titulo">
- Haz Login
-</ui:define>
-<head>
-	<title>Login</title>
-</head>
-<body>
-	<h:form>
-	<table>
-	<tr>
-		<td>Nombre</td>
-		<td><h:inputText id = "Nombre" value = "#{login.nombre}"></h:inputText></td>
-	
-	</tr>
-	<tr>
-	
-		<td>Contraseña:</td>
-	<td><h:inputSecret id="pass" redisplay="true" value="#{login.password}">
-	<f:validateLongRange minimum="1" maximum="500"/>
-	<f:ajax execute="pass" render="mensajes"/></h:inputSecret></td>
-</tr>
-<tr>
-<td><h:commandButton value="Aceptar" action="#{login.comprobar}"/></td>
-</tr>
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets">
 
-	
-	</table>
-	
-	
-</h:form>
-</body>
+<h:head>
+    <title>Iniciar sesión</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+
+    <div class="form-container">
+
+        <h:form id="formLogin">
+
+            <p:messages id="messages"
+                        showDetail="true"
+                        closable="true"/>
+
+            <p:panel header="Iniciar sesión">
+
+                <h:panelGrid columns="2"
+                             cellpadding="8">
+
+                    <p:outputLabel for="nombre"
+                                   value="Nombre:"/>
+
+                    <p:inputText id="nombre"
+                                 value="#{login.nombre}"
+                                 required="true"
+                                 requiredMessage="El nombre es obligatorio."
+                                 placeholder="Introduce tu nombre"/>
+
+                    <p:outputLabel for="password"
+                                   value="Contraseña:"/>
+
+                    <p:password id="password"
+                                value="#{login.password}"
+                                required="true"
+                                feedback="false"
+                                requiredMessage="La contraseña es obligatoria."
+                                placeholder="Introduce tu contraseña"/>
+
+                </h:panelGrid>
+
+                <p:separator/>
+
+                <p:commandButton value="Iniciar sesión"
+                                 action="#{login.comprobar}"
+                                 icon="pi pi-sign-in"
+                                 ajax="false"
+                                 styleClass="ui-button-primary"/>
+
+                <p:separator/>
+
+                <h:outputText value="¿Todavía no tienes cuenta? "/>
+
+                <h:link outcome="Registro"
+                        value="Registrarse"/>
+
+            </p:panel>
+
+        </h:form>
+
+    </div>
+
+</h:body>
 </html>
