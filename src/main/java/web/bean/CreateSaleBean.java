@@ -1,6 +1,7 @@
 package web.bean;
 
 import java.io.File;
+import java.io.InputStream;
 import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,13 +21,20 @@ import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.persistence.EntityManager;
+import modelo.JPAUtil;
+import modelo.dominio.Seller;
 
 @Named("createSale")
 @ViewScoped
 public class CreateSaleBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    @Inject
+    private SessionBean sessionBean;
 
     private String title;
     private String description;
@@ -139,6 +147,22 @@ public class CreateSaleBean implements Serializable {
                     imageFile
             );
 
+            // Refresca el Seller en sesión desde MariaDB para que tenga la nueva venta
+            if (sessionBean != null) {
+                EntityManager em = JPAUtil.getEntityManager();
+                try {
+                    Seller actualizado = em.find(Seller.class, sellerEmail);
+                    if (actualizado != null) {
+                        actualizado.getSales().size();
+                        sessionBean.setCurrentSeller(actualizado);
+                    }
+                } finally {
+                    if (em.isOpen()) {
+                        em.close();
+                    }
+                }
+            }
+
             externalContext.getFlash().setKeepMessages(true);
             context.addMessage(null,
                     new FacesMessage(
@@ -175,7 +199,7 @@ public class CreateSaleBean implements Serializable {
 
             Path destination = uploadDirectory.resolve(storedName);
 
-            try (java.io.InputStream input = file.getInputStream()) {
+            try (InputStream input = file.getInputStream()) {
                 Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
             }
 
