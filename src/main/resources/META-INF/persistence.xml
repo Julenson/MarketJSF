@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<persistence version="3.0"
+<persistence version="3.2"
 	xmlns="https://jakarta.ee/xml/ns/persistence"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
@@ -9,15 +9,15 @@
 		<provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
 		<!-- Clases de entidad -->
-        <class>modelo.dominio.Sale</class>
-        <class>modelo.dominio.Seller</class>
-        <class>modelo.dominio.Usuario</class>
+		<class>modelo.dominio.Sale</class>
+		<class>modelo.dominio.Seller</class>
+		<class>modelo.dominio.Usuario</class>
 
 		<properties>
 			<property name="jakarta.persistence.jdbc.driver"
 				value="org.mariadb.jdbc.Driver" />
 			<property name="jakarta.persistence.jdbc.url"
-				value="jdbc:mariadb://localhost:3307/market?allowPublicKeyRetrieval=true&amp;useSSL=false"/>
+				value="jdbc:mariadb://localhost:3306/market?allowPublicKeyRetrieval=true&amp;useSSL=false" />
 			<property name="jakarta.persistence.jdbc.user" value="root" />
 			<property name="jakarta.persistence.jdbc.password" value="admin" />
 
