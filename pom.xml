@@ -13,13 +13,13 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>17</maven.compiler.release>
 
-		<!-- Versiones de la pila Jakarta EE 10 -->
-		<faces.version>4.0.6</faces.version>
-		<servlet.version>6.0.0</servlet.version>
-		<cdi.version>4.0.1</cdi.version>
-		<jpa.version>3.1.0</jpa.version>
-		<weld.version>5.1.5.Final</weld.version>
-		<hibernate.version>6.6.13.Final</hibernate.version>
+		<!-- Versiones compatibles con JPA 3.2 / Hibernate 7 -->
+		<jpa.version>3.2.0</jpa.version>
+		<hibernate.version>7.0.0.Final</hibernate.version>
+		<faces.version>4.1.1</faces.version>
+		<servlet.version>6.1.0</servlet.version>
+		<cdi.version>4.1.0</cdi.version>
+		<weld.version>6.0.2.Final</weld.version>
 		<junit.version>5.10.2</junit.version>
 	</properties>
 
@@ -36,11 +36,18 @@
 	</dependencyManagement>
 
 	<dependencies>
-		<!-- API Jakarta Persistence (JPA) -->
+		<!-- API Jakarta Persistence (JPA 3.2) -->
 		<dependency>
 			<groupId>jakarta.persistence</groupId>
 			<artifactId>jakarta.persistence-api</artifactId>
 			<version>${jpa.version}</version>
+		</dependency>
+
+		<!-- Hibernate ORM 7.x (soporta persistence.xml 3.2) -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-core</artifactId>
+			<version>${hibernate.version}</version>
 		</dependency>
 
 		<!-- Jakarta Faces (Mojarra) -->
@@ -50,7 +57,7 @@
 			<version>${faces.version}</version>
 		</dependency>
 
-		<!-- API Servlet (provista por Tomcat 10.1+) -->
+		<!-- API Servlet (provista por el contenedor; p. ej. Tomcat 11+) -->
 		<dependency>
 			<groupId>jakarta.servlet</groupId>
 			<artifactId>jakarta.servlet-api</artifactId>
@@ -90,12 +97,7 @@
 			<version>4.7.17</version>
 		</dependency>
 
-		<!-- Hibernate + Driver MariaDB -->
-		<dependency>
-			<groupId>org.hibernate.orm</groupId>
-			<artifactId>hibernate-core</artifactId>
-			<version>${hibernate.version}</version>
-		</dependency>
+		<!-- Driver MariaDB -->
 		<dependency>
 			<groupId>org.mariadb.jdbc</groupId>
 			<artifactId>mariadb-java-client</artifactId>
