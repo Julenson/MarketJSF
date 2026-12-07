@@ -212,8 +212,9 @@ public class HibernateDataAccess {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             TypedQuery<Sale> query = em.createQuery(
-                    "SELECT s FROM Sale s WHERE s.title LIKE :desc", Sale.class);
-            query.setParameter("desc", "%" + (desc == null ? "" : desc) + "%");
+                    "SELECT s FROM Sale s LEFT JOIN FETCH s.seller WHERE LOWER(s.title) LIKE :desc",
+                    Sale.class);
+            query.setParameter("desc", "%" + (desc == null ? "" : desc.trim().toLowerCase()) + "%");
             return query.getResultList();
         } finally {
             em.close();
@@ -225,13 +226,17 @@ public class HibernateDataAccess {
             throw new IllegalArgumentException("La fecha de publicación no puede ser null.");
         }
 
+        Date fechaLimite = UtilDate.trim(pubDate);
+        String patronTitulo = "%" + (desc == null ? "" : desc.trim().toLowerCase()) + "%";
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             TypedQuery<Sale> query = em.createQuery(
-                    "SELECT s FROM Sale s WHERE s.title LIKE :desc AND s.pubDate <= :pubDate",
+                    "SELECT s FROM Sale s LEFT JOIN FETCH s.seller " +
+                    "WHERE LOWER(s.title) LIKE :desc AND s.pubDate <= :pubDate",
                     Sale.class);
-            query.setParameter("desc", "%" + (desc == null ? "" : desc) + "%");
-            query.setParameter("pubDate", pubDate);
+            query.setParameter("desc", patronTitulo);
+            query.setParameter("pubDate", fechaLimite);
             return query.getResultList();
         } finally {
             em.close();
