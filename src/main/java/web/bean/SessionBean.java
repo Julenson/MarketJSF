@@ -1,10 +1,11 @@
-package beans;
+package web.bean;
 
 import java.io.Serializable;
 
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.inject.Named;
 import modelo.dominio.Seller;
+import modelo.dominio.Usuario;
 
 @Named
 @SessionScoped
@@ -12,7 +13,16 @@ public class SessionBean implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
+	private Usuario currentUser;
 	private Seller currentSeller;
+
+	public Usuario getCurrentUser() {
+		return currentUser;
+	}
+
+	public void setCurrentUser(Usuario currentUser) {
+		this.currentUser = currentUser;
+	}
 
 	public Seller getCurrentSeller() {
 		return currentSeller;
@@ -23,7 +33,7 @@ public class SessionBean implements Serializable {
 	}
 
 	public boolean isLoggedIn() {
-		return currentSeller != null;
+		return currentUser != null || currentSeller != null;
 	}
 
 	public String goToMyProducts() {
@@ -34,6 +44,7 @@ public class SessionBean implements Serializable {
 	}
 
 	public String logout() {
+		this.currentUser = null;
 		this.currentSeller = null;
 		return "index?faces-redirect=true";
 	}
