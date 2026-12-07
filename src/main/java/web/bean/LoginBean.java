@@ -6,18 +6,25 @@ import java.util.Date;
 import java.util.List;
 
 import businessLogic.BLFacade;
-import modelo.dominio.Usuario;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AjaxBehaviorEvent;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.persistence.EntityManager;
+import modelo.JPAUtil;
+import modelo.dominio.Seller;
+import modelo.dominio.Usuario;
 
 @Named("login")
 @SessionScoped
 public class LoginBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    @Inject
+    private SessionBean sessionBean;
 
     private String nombre;
     private String password;
@@ -55,6 +62,14 @@ public class LoginBean implements Serializable {
             }
 
             logueado = true;
+            if (sessionBean != null) {
+                sessionBean.setCurrentUser(usuario);
+                Seller seller = obtenerOcrearSeller(usuario);
+                if (seller != null) {
+                    sessionBean.setCurrentSeller(seller);
+                }
+            }
+
             context.getExternalContext().getSessionMap()
                     .put("usuarioNombre", usuario.getNombre());
             context.getExternalContext().getSessionMap()
@@ -73,7 +88,48 @@ public class LoginBean implements Serializable {
         }
     }
 
+    private Seller obtenerOcrearSeller(Usuario usuario) {
+        if (usuario == null || usuario.getCorreo() == null || usuario.getCorreo().isBlank()) {
+            return null;
+        }
+
+        String email = usuario.getCorreo().trim();
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            Seller seller = em.find(Seller.class, email);
+            if (seller != null) {
+                seller.getSales().size();
+                return seller;
+            }
+
+            em.getTransaction().begin();
+            String nombreSeller = (usuario.getNombre() != null && !usuario.getNombre().isBlank())
+                    ? usuario.getNombre().trim()
+                    : email;
+            Seller nuevoSeller = new Seller(email, nombreSeller);
+            em.persist(nuevoSeller);
+            em.getTransaction().commit();
+
+            return nuevoSeller;
+
+        } catch (Exception ex) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            ex.printStackTrace();
+            return null;
+        } finally {
+            if (em.isOpen()) {
+                em.close();
+            }
+        }
+    }
+
     public String cerrarSesion() {
+        if (sessionBean != null) {
+            sessionBean.logout();
+        }
         FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
         logueado = false;
         nombre = null;
