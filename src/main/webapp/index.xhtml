@@ -23,19 +23,19 @@
 				<h:panelGroup rendered="#{not sessionBean.loggedIn}">
 					<h3>#{msg['MainGUI.SelectOption']}</h3>
 					<p>
-						<h:commandButton value="Iniciar sesion" action="Login"/>
+						<h:commandButton value="#{msg['MainGUI.Login']}" action="Login"/>
 					</p>
 					<p>
-						<h:commandButton value="Registro" action="Registro"/>
+						<h:commandButton value="#{msg['MainGUI.Register']}" action="Registro"/>
 					</p>
 				</h:panelGroup>
 
 				<!-- DESPUÉS DE INICIAR SESIÓN: Mis productos, Create Sale y Query Sale -->
 				<h:panelGroup rendered="#{sessionBean.loggedIn}">
-					<p>Sesión iniciada como: <strong>#{sessionBean.currentSeller.name}</strong></p>
+					<p>#{msg['MainGUI.LoggedInAs']}: <strong>#{sessionBean.currentSeller.name}</strong></p>
 					<h3>#{msg['MainGUI.SelectOption']}</h3>
 					<p>
-						<p:commandButton value="Mis productos"
+						<p:commandButton value="#{msg['MainGUI.MyProducts']}"
 						                 icon="pi pi-box"
 						                 action="#{sessionBean.goToMyProducts}"
 						                 ajax="false"/>
@@ -47,7 +47,7 @@
 						<h:commandButton value="#{msg['MainGUI.QuerySales']}" action="QuerySales"/>
 					</p>
 					<p>
-						<p:commandButton value="Cerrar sesión"
+						<p:commandButton value="#{msg['MainGUI.Logout']}"
 						                 icon="pi pi-sign-out"
 						                 action="#{sessionBean.logout}"
 						                 ajax="false"/>
