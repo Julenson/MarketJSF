@@ -12,6 +12,7 @@
 		<class>modelo.dominio.Sale</class>
 		<class>modelo.dominio.Seller</class>
 		<class>modelo.dominio.Usuario</class>
+		<class>modelo.dominio.Offer</class>
 
 		<properties>
 			<property name="jakarta.persistence.jdbc.driver"
