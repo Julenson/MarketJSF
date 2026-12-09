@@ -7,11 +7,10 @@
 <f:view locale="#{index.locale}">
     <f:loadBundle basename="Etiquetas" var="msg"/>
 
-    <h:head> 
+    <h:head>
         <meta charset="UTF-8"/>
         <title>#{msg['MainGUI.QuerySales']}</title>
         <h:outputStylesheet library="css" name="style.css"/>
-        
     </h:head>
 
     <h:body>
@@ -22,7 +21,7 @@
 
             <p:inputText id="description"
                          value="#{querysales.desc}"
-                         placeholder="Buscar producto"/>
+                         placeholder="#{msg['QuerySalesGUI.SearchPlaceholder']}"/>
 
             <p:commandButton
                     value="#{msg['QuerySalesGUI.Search']}"
@@ -36,7 +35,7 @@
             <p:dataTable id="tabla"
                          value="#{querysales.sales}"
                          var="s"
-                         emptyMessage="No hay productos disponibles.">
+                         emptyMessage="#{msg['QuerySalesGUI.NoProducts']}">
 
                 <p:column headerText="#{msg['CreateSaleGUI.Title']}">
                     <h:outputText value="#{s.title}"/>
@@ -55,11 +54,33 @@
                     </h:outputText>
                 </p:column>
 
-                <p:column headerText="Vendedor">
+                <p:column headerText="#{msg['QuerySalesGUI.Seller']}">
                     <h:outputText value="#{s.seller.name}"/>
                 </p:column>
 
+                <p:column headerText="#{msg['Offer.Actions']}" rendered="#{sessionBean.loggedIn}">
+                    <p:commandButton value="#{msg['Offer.MakeOffer']}"
+                                     action="#{offerBean.prepareOffer(s)}"
+                                     oncomplete="PF('offerDlg').show()"
+                                     update=":queryForm:offerDialogContent"
+                                     disabled="#{s.status ne 0}"/>
+                </p:column>
+
             </p:dataTable>
+
+            <p:dialog header="#{msg['Offer.MakeOffer']}"
+                      widgetVar="offerDlg"
+                      modal="true"
+                      closable="true">
+                <h:panelGroup id="offerDialogContent">
+                    <p:outputLabel for="offerAmountInput" value="#{msg['Offer.Amount']}"/>
+                    <p:inputText id="offerAmountInput" value="#{offerBean.offerAmount}"/>
+                    <p:commandButton value="#{msg['Accept']}"
+                                     action="#{offerBean.submitOffer}"
+                                     update="tabla mensajes"
+                                     oncomplete="PF('offerDlg').hide()"/>
+                </h:panelGroup>
+            </p:dialog>
 
             <p:separator/>
 
