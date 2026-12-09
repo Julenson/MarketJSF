@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<f:view locale="#{index.locale}">
+    <f:loadBundle basename="Etiquetas" var="msg"/>
+
+    <h:head>
+        <meta charset="UTF-8"/>
+        <title>#{msg['Offer.Title']}</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+
+    <h:body>
+        <h:form id="offersForm">
+            <h2>#{msg['Offer.Title']}</h2>
+
+            <p:messages id="msgs" showDetail="true" closable="true"/>
+
+            <h3>#{msg['Offer.ReceivedOffers']}</h3>
+            <p:dataTable id="receivedTable"
+                         var="o"
+                         value="#{offerBean.receivedOffers}"
+                         emptyMessage="#{msg['Offer.NoOffers']}">
+
+                <p:column headerText="#{msg['CreateSaleGUI.Title']}">
+                    <h:outputText value="#{o.sale.title}"/>
+                </p:column>
+
+                <p:column headerText="#{msg['Offer.Buyer']}">
+                    <h:outputText value="#{o.buyer.name}"/>
+                </p:column>
+
+                <p:column headerText="#{msg['Offer.Amount']}">
+                    <h:outputText value="#{o.amount}">
+                        <f:convertNumber type="currency" currencySymbol="€"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="#{msg['CreateSaleGUI.Status']}">
+                    <h:outputText value="#{o.status}"/>
+                </p:column>
+
+                <p:column headerText="#{msg['Offer.Actions']}">
+                    <p:commandButton value="#{msg['Offer.Reserve']}"
+                                     action="#{offerBean.reserveOffer(o)}"
+                                     rendered="#{o.status eq 'PENDING'}"
+                                     update="receivedTable msgs"/>
+
+                    <p:commandButton value="#{msg['Offer.Reject']}"
+                                     action="#{offerBean.rejectOffer(o)}"
+                                     rendered="#{o.status eq 'PENDING'}"
+                                     update="receivedTable msgs"/>
+                </p:column>
+            </p:dataTable>
+
+            <p:separator/>
+            <h:link outcome="index" value="#{msg['Close']}"/>
+        </h:form>
+    </h:body>
+</f:view>
+</html>
